@@ -1,0 +1,23 @@
+# Environnement local uniquement : mots de passe connus.
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: playlist
+      POSTGRES_PASSWORD: playlist
+      POSTGRES_DB: playlist
+    ports: ["127.0.0.1:5432:5432"]
+    volumes: ["db:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U playlist"]
+      interval: 2s
+      retries: 20
+  api:
+    build: api
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/playlist
+    ports: ["8080:8080"]
+    depends_on:
+      db: { condition: service_healthy }
+volumes:
+  db:
